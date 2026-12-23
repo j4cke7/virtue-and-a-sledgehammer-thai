@@ -5,21 +5,21 @@
 <p align="center">ม็อดแปลไทยจากแฟนเกม เพิ่มภาษาไทยเป็นภาษาใหม่ ภาษาเดิมยังเลือกได้<br>
 <sub>Fan-made Thai translation mod for Virtue and a Sledgehammer on Steam (Windows). It adds Thai as a new in-game language.</sub></p>
 
-<h2 align="center"><a href="https://github.com/j4cke7/virtue-and-a-sledgehammer-thai/releases/download/v1.0.0-build26488094/Virtue-and-a-Sledgehammer-Thai-build26488094-v1.0.0.zip">⬇️ ดาวน์โหลดม็อด (.zip, 9.7 MiB)</a></h2>
+<h2 align="center"><a href="https://github.com/j4cke7/virtue-and-a-sledgehammer-thai/releases/download/v1.0.1-build26488094/Virtue-and-a-Sledgehammer-Thai-build26488094-v1.0.1.zip">⬇️ ดาวน์โหลดม็อด (.zip, 10.1 MiB)</a></h2>
 
 <p align="center">
-<b>รุ่น 1.0.0</b> · อัปเดต 8 ธ.ค. 2569 · ใช้กับ Steam (Windows) build 26488094<br>
+<b>รุ่น 1.0.1</b> · อัปเดต 23 ธ.ค. 2569 · ใช้กับ Steam (Windows) build 26488094<br>
 <sub>ใช้ลิงก์นี้เท่านั้น ปุ่ม Code สีเขียวของ GitHub ไม่ใช่ไฟล์ม็อด</sub>
 </p>
 
 <p align="center">
-<a href="#ติดตั้ง">วิธีติดตั้ง</a> · <a href="https://github.com/j4cke7/virtue-and-a-sledgehammer-thai/releases/tag/v1.0.0-build26488094">มีอะไรใหม่</a> · <a href="https://store.steampowered.com/app/3743260/Virtue_and_a_Sledgehammer/">หน้าเกมบน Steam</a> · <a href="https://github.com/j4cke7/virtue-and-a-sledgehammer-thai/issues">แจ้งปัญหา</a> · <a href="https://github.com/j4cke7">ม็อดเกมอื่น</a>
+<a href="#ติดตั้ง">วิธีติดตั้ง</a> · <a href="https://github.com/j4cke7/virtue-and-a-sledgehammer-thai/releases/tag/v1.0.1-build26488094">มีอะไรใหม่</a> · <a href="https://store.steampowered.com/app/3743260/Virtue_and_a_Sledgehammer/">หน้าเกมบน Steam</a> · <a href="https://github.com/j4cke7/virtue-and-a-sledgehammer-thai/issues">แจ้งปัญหา</a> · <a href="https://github.com/j4cke7">ม็อดเกมอื่น</a>
 </p>
 
 ## ติดตั้ง
 
 1. ปิดเกม แล้วแตกไฟล์ ZIP ทั้งหมดไว้ที่ไหนก็ได้ อย่าเปิด `Install.cmd` จากในไฟล์ ZIP โดยตรง
-2. ดับเบิลคลิก `Install.cmd` แล้วรอจนขึ้นว่าเสร็จ ถ้าตัวติดตั้งหาเกมไม่เจอ จะเปิดหน้าต่างให้เลือกโฟลเดอร์เกม
+2. ดับเบิลคลิก `Install.cmd` แล้วรอจนขึ้นว่าเสร็จ ถ้าตัวติดตั้งหาเกมไม่เจอ จะเปิดหน้าต่างให้เลือกโฟลเดอร์เกม มีรุ่นเก่า (1.0.0) ติดตั้งอยู่ก็ติดตั้งทับได้เลย ไม่ต้องถอนก่อน
 3. เปิดเกม ไปที่ **Settings > Language** แล้วเลือก **ไทย** หรือเลือก **ไทย** ในหน้าเลือกภาษาตอนเปิดเกมครั้งแรก จากนั้นปิดเกมแล้วเปิดใหม่ ภาษาจึงเปลี่ยนครบทุกจุด
 
 ## ถอนม็อด
@@ -41,7 +41,7 @@
 <summary><b>ตรวจไฟล์และสัญญาอนุญาต</b></summary>
 
 - ตัวติดตั้งเป็นสคริปต์ PowerShell ที่อ่านได้: [Patch.ps1](source/Patch.ps1)
-- SHA-256 ของ ZIP: `bd0af4aad3977116520554dbd8548b452a9b2a35f9b244c0f2245ee89b5b07b8`
+- SHA-256 ของ ZIP: `b9c37e87eab6e8eddbb5df36af07eb00a6504d513305f66d8b8162392a5c9051`
 - [สัญญาอนุญาตฟอนต์](licenses/): Chakra Petch, Kanit, Taviraj, Pridi ใช้ SIL OFL 1.1 ผสานเข้ากับฟอนต์ของเกม และเพิ่มความสูงบรรทัดให้วรรณยุกต์ไม่ชนบรรทัดบน
 
 </details>

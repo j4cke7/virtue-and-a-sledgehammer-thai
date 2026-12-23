@@ -244,12 +244,13 @@ function Read-SteamBuild {
 # An earlier release's pak (by SHA-256 and size, ui/shipped_releases.json) counts as this mod's file: Install replaces it,
 # Uninstall removes it; any other file with the pak's name is refused.
 # Each extra file (an IoStore game's empty container beside the pak, a language folder's files) is this mod's only at the
-# SHA-256 and size this package names: Install copies it with the pak, Uninstall removes it and then its folder when empty.
-$Patch = @{Folder='Sledgehammer/Content/Paks'; Name='Sledgehammer-Windows_P.pak'; Sha='8e6dcaa4eb19676c1ccb078e212a018626edb76f11d06347e1c9186a7954a90f'; Size=19955756; Test=$false}
-$Previous = Read-PinnedList '[]'
+# SHA-256 and size this package names, or at an earlier release's (its `previous`): Install copies it with the pak, replacing an
+# earlier release's file, and Uninstall removes it and then its folder when empty.
+$Patch = @{Folder='Sledgehammer/Content/Paks'; Name='Sledgehammer-Windows_P.pak'; Sha='eaa16266663820a11294a112d913613ba2611773aa5ccadeff0ca467c9678d75'; Size=20684254; Test=$false}
+$Previous = Read-PinnedList '[{"sha256":"8e6dcaa4eb19676c1ccb078e212a018626edb76f11d06347e1c9186a7954a90f","size":19955756}]'
 $Original = ConvertTo-Map (ConvertFrom-Json '{"Sledgehammer/Content/Paks/Sledgehammer-Windows.pak":"30f8db8a1e29bf637afc529903e71894b561530715c8a42ba49d624199ad59be","Sledgehammer/Content/SelkieLocalization/en/en_dict.csv":"cafc1493693658b8c30b040f33ffa3fa798368511712de11f1ee256b9c51ae99"}')
 $Processes = Read-PinnedList '["Sledgehammer-Win64-Shipping", "Sledgehammer-Win64-Shipping"]'
-$Extra = Read-PinnedList '[{"member":"Sledgehammer-Windows_P.ucas","target":"Sledgehammer/Content/Paks/Sledgehammer-Windows_P.ucas","sha256":"8c896eae292ab81bb0d266d07dcfa1d2c4746db6149f719f074fbee28a7cacb7","size":64},{"member":"Sledgehammer-Windows_P.utoc","target":"Sledgehammer/Content/Paks/Sledgehammer-Windows_P.utoc","sha256":"16ab2eae12b4deebff7c4d8b4f8a6525e61501673dc7a7483b45fc923b29c3bc","size":206},{"member":"Sledgehammer/Content/SelkieLocalization/th/th_dict.csv","target":"Sledgehammer/Content/SelkieLocalization/th/th_dict.csv","sha256":"ff952c08d8136c4886e87e29feeedc2baed2a19e7c98107869fd644669b1e3be","size":392996},{"member":"Sledgehammer/Content/SelkieLocalization/th/th_metadata.json","target":"Sledgehammer/Content/SelkieLocalization/th/th_metadata.json","sha256":"11ae444304fa9228adef90e501e6c92488e370a7c9f7f2758bc864a6402335cd","size":133}]'
+$Extra = Read-PinnedList '[{"member":"Sledgehammer-Windows_P.ucas","target":"Sledgehammer/Content/Paks/Sledgehammer-Windows_P.ucas","sha256":"8c896eae292ab81bb0d266d07dcfa1d2c4746db6149f719f074fbee28a7cacb7","size":64,"previous":[]},{"member":"Sledgehammer-Windows_P.utoc","target":"Sledgehammer/Content/Paks/Sledgehammer-Windows_P.utoc","sha256":"16ab2eae12b4deebff7c4d8b4f8a6525e61501673dc7a7483b45fc923b29c3bc","size":206,"previous":[]},{"member":"Sledgehammer/Content/SelkieLocalization/th/th_dict.csv","target":"Sledgehammer/Content/SelkieLocalization/th/th_dict.csv","sha256":"11e125debbeca8250b417ceeedc2e9cf785d04059e6f2daffee9abb985fc3a40","size":393081,"previous":[{"sha256":"ff952c08d8136c4886e87e29feeedc2baed2a19e7c98107869fd644669b1e3be","size":392996}]},{"member":"Sledgehammer/Content/SelkieLocalization/th/th_metadata.json","target":"Sledgehammer/Content/SelkieLocalization/th/th_metadata.json","sha256":"11ae444304fa9228adef90e501e6c92488e370a7c9f7f2758bc864a6402335cd","size":133,"previous":[]}]'
 # A game that keeps its chosen language in a save (package.language_reset in ui/games.json) shows missing strings once this mod's
 # language folder is gone, so Uninstall writes the game's own language back in place of this mod's: the same byte length, the save
 # copied beside this script first. A save naming another language, or a shape not recognised, is left as it is.
@@ -309,13 +310,18 @@ try {
         Assert-File (Join-Path $PSScriptRoot $file.member) $file
         $path = Assert-Contained $GameRoot (Join-Path $GameRoot $file.target)
         $there = Test-Path -LiteralPath $path -PathType Leaf
-        $mine = $there -and (Get-Item -LiteralPath $path).Length -eq $file.size -and (Get-Sha $path) -ceq $file.sha256
-        [pscustomobject]@{Path=$path; Source=(Join-Path $PSScriptRoot $file.member); Identity=$file; Present=$there; Ours=$mine}
+        $length = if ($there) { (Get-Item -LiteralPath $path).Length } else { -1 }
+        $hash = if ($there) { Get-Sha $path } else { '' }
+        $mine = $there -and $length -eq $file.size -and $hash -ceq $file.sha256
+        $old = $false
+        if ($there -and !$mine) { foreach ($prior in $file.previous) { if ($prior.size -eq $length -and $prior.sha256 -ceq $hash) { $old = $true } } }
+        [pscustomobject]@{Path=$path; Source=(Join-Path $PSScriptRoot $file.member); Identity=$file; Present=$there; Ours=$mine; Earlier=$old}
     })
-    $foreign = @($extras | Where-Object { $_.Present -and !$_.Ours })
+    $foreign = @($extras | Where-Object { $_.Present -and !$_.Ours -and !$_.Earlier })
     $complete = @($extras | Where-Object { !$_.Ours }).Count -eq 0
+    $older = $earlier -or @($extras | Where-Object { $_.Earlier }).Count
     if ($Action -eq 'Status') {
-        $state = if ($ours -and $complete) { 'installed' } elseif (($present -and !$ours -and !$earlier) -or $foreign.Count) { 'a different file has this name' } elseif ($earlier) { 'an earlier release is installed; Install updates it' } elseif ($ours -or @($extras | Where-Object { $_.Ours }).Count) { 'partly installed; Install completes it' } else { 'not installed' }
+        $state = if ($ours -and $complete) { 'installed' } elseif (($present -and !$ours -and !$earlier) -or $foreign.Count) { 'a different file has this name' } elseif ($older) { 'an earlier release is installed; Install updates it' } elseif ($ours -or @($extras | Where-Object { $_.Ours }).Count) { 'partly installed; Install completes it' } else { 'not installed' }
         Write-Output "$($Game.Title) Thai: $state ($target)"
         exit 0
     }
@@ -334,7 +340,7 @@ try {
         # Every copy is staged and hash-checked before any file takes its name, so a failed copy changes nothing.
         $moves = @()
         if (!$ours) { $moves += [pscustomobject]@{Source=$source; Target=$target; Sha=$Patch.Sha; Replace=$earlier} }
-        foreach ($file in $extras) { if (!$file.Ours) { $moves += [pscustomobject]@{Source=$file.Source; Target=$file.Path; Sha=$file.Identity.sha256; Replace=$false} } }
+        foreach ($file in $extras) { if (!$file.Ours) { $moves += [pscustomobject]@{Source=$file.Source; Target=$file.Path; Sha=$file.Identity.sha256; Replace=$file.Earlier} } }
         try {
             foreach ($move in $moves) {
                 $folder = [IO.Path]::GetDirectoryName($move.Target)
@@ -355,7 +361,7 @@ try {
     } else {
         if ($ours -or $earlier) { Remove-Item -LiteralPath $target -Force }
         foreach ($file in $extras) {
-            if (!$file.Ours) { continue }
+            if (!$file.Ours -and !$file.Earlier) { continue }
             Remove-Item -LiteralPath $file.Path -Force
             $folder = [IO.Path]::GetDirectoryName($file.Path)
             if (!@(Get-ChildItem -Force -LiteralPath $folder).Count) { Remove-Item -LiteralPath $folder -Force }
@@ -365,7 +371,7 @@ try {
         foreach ($rule in $Reset) { Reset-Language $rule }
         $removed = New-Object System.Collections.Generic.List[string]
         if ($ours -or $earlier) { $removed.Add($Patch.Name) }
-        foreach ($file in $extras) { if ($file.Ours) { $removed.Add([IO.Path]::GetFileName($file.Path)) } }
+        foreach ($file in $extras) { if ($file.Ours -or $file.Earlier) { $removed.Add([IO.Path]::GetFileName($file.Path)) } }
         if ($removed.Count) { Write-Output "Removed $($removed -join ', '); the game's own installed files were not touched." }
         else { Write-Output "This mod's files were not in the game folder; nothing was removed." }
     }
